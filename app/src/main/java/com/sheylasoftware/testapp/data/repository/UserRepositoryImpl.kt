@@ -10,14 +10,12 @@ class UserRepositoryImpl(
     private val remoteDataSource: UserRemoteDataSource
 ) : UserRepository {
 
-    override suspend fun getUsers(): List<User> {
-        /*
-         Reglas:
-         - Obtener datos del datasource
-         - Convertir DTO → dominio
-         - Ignorar elementos inválidos
-         - NO aplicar lógica de negocio (edad)
-         */
-        return emptyList()
-    }
+    override suspend fun getUsers(): List<User> =
+        try {
+            remoteDataSource.fetchUsers()
+                .mapNotNull { it.toDomain() } // ignora inválidos (null)
+        } catch (e: Exception) {
+            emptyList()
+        }
 }
+
